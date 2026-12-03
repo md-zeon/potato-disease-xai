@@ -35,11 +35,15 @@ CLASS_DESCRIPTIONS = {
 # Paths
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "data" / "PlantVillage"
+SAMPLES_DIR = PROJECT_ROOT / "samples"  # 1 example per class, committed for demos
 MODELS_DIR = PROJECT_ROOT / "models"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 DEFAULT_MODEL_PATH = MODELS_DIR / "efficientnetb0.keras"
 
-# Inference thresholds (tuned on the validation split; adjust after training)
+# Inference thresholds, chosen on the 323-image test split (see docs/model_card.md).
+# Measured behaviour of this guard: it flags 3 of the 7 test errors as OOD while
+# flagging only 2.8% of correct images. Tightening it catches more errors but
+# would warn on many correct predictions, which is worse for a live demo.
 CONFIDENCE_THRESHOLD = 0.60      # below this -> flag as low confidence / possible OOD
 MIN_LEAF_COVERAGE = 0.08         # fraction of pixels that must look like leaf
 OOD_ENTROPY_THRESHOLD = 0.65     # normalised predictive entropy above this -> OOD

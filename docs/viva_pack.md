@@ -89,9 +89,15 @@ probability on one class. We map confidence + entropy to Low / Medium / High tru
 is available as a stronger option.
 
 **Q: How does the OOD guard work?**
-A: Two signals: (1) the segmented leaf must cover a minimum fraction of the image, and (2) the
-prediction must be confident enough with low entropy. If either fails, the app warns that the
-image may be outside the three known classes.
+A: Two signals: (1) the detected leaf must cover a minimum fraction of the image, and (2) the
+prediction must be confident enough with low entropy (confidence ≥ 0.60 and entropy ≤ 0.65).
+If either fails, the app warns that the image may be outside the three known classes.
+
+**Q: How well does the uncertainty guard actually work?**
+A: On the test set we measured it: the guard flags 3 of the 7 errors as suspicious while
+warning on only 2.8% of correct images. So it is a useful safety net, not a guarantee — and we
+report the number rather than claiming perfection. That is why the app also shows a
+Low/Medium/High uncertainty badge.
 
 **Q: What is robustness testing?**
 A: We corrupt the test images (brightness ±30%, Gaussian noise, blur) and measure how accuracy

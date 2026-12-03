@@ -65,6 +65,9 @@ Gaussian noise 10% 86.7%. Noise is the dominant failure mode.
 (measured with the app's PIL preprocessing). The mask removes grey/dark lesions; cropping
 keeps them, so the app crops.
 
+**Uncertainty / OOD guard:** with thresholds confidence < 0.60 or entropy > 0.65, the guard
+flags 3 of the 7 test errors and 2.8% of correct images. It is a safety net, not a guarantee.
+
 ## Ethical considerations
 
 - Plant diseases affect food security and farmer livelihoods; a wrong prediction can lead

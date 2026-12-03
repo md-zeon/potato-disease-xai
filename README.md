@@ -123,10 +123,14 @@ OOD coverage check. The 97.8% here vs 96.6% above is the same split but differen
 │   ├── train_efficientnet.ipynb  # Colab training + evaluation
 │   └── baseline_legacy.ipynb     # original codebasics-style notebook (archive)
 ├── scripts/                    # standalone evaluation helpers
-├── models/                     # put efficientnetb0.keras here
-├── reports/                    # metrics, confusion matrix, robustness chart
-├── docs/                       # model card, viva pack, slides, demo script
+├── tests/                      # regression test for nested-model Grad-CAM
+├── models/                     # efficientnetb0.keras (committed)
+├── reports/                    # metrics, charts, Grad-CAM gallery
+├── samples/                    # one example image per class (for the demo)
+├── docs/                       # model card, viva pack, slides, demo script, deploy
 ├── data/PlantVillage/          # local dataset (git-ignored)
+├── Dockerfile                  # optional Hugging Face Docker Space image
+├── runtime.txt                 # pins Python 3.12 on Streamlit Cloud
 └── requirements.txt
 ```
 
@@ -149,13 +153,15 @@ streamlit run app/streamlit_app.py
 
 Put `efficientnetb0.keras` in `models/` and the report files in `reports/`.
 
-### 3. Deploy (Streamlit Community Cloud)
+### 3. Deploy
+
+See [`docs/deploy.md`](docs/deploy.md) for the full guide. Short version:
 
 1. Push this repo to GitHub.
 2. Go to [share.streamlit.io](https://share.streamlit.io) → New app → connect the repo.
 3. Main file: `app/streamlit_app.py`.
-4. Deploy. If the free tier runs out of memory loading TensorFlow, use a Docker Space on
-   Hugging Face (16 GB RAM) with the same app.
+4. Deploy. If the free tier runs out of memory loading TensorFlow, use the included
+   `Dockerfile` on a Hugging Face Docker Space (16 GB RAM).
 
 ## Dataset
 
@@ -187,6 +193,7 @@ Streamlit · Google Colab
 - [`docs/viva_pack.md`](docs/viva_pack.md) — likely questions and answers
 - [`docs/slides_outline.md`](docs/slides_outline.md) — presentation structure
 - [`docs/demo_script.md`](docs/demo_script.md) — live demo walkthrough
+- [`docs/deploy.md`](docs/deploy.md) — local, Streamlit Cloud, and Docker deployment
 
 ## Credits
 

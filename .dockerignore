@@ -1,0 +1,10 @@
+# Keep the image small and free of local-only state.
+data/
+.venv/
+venv/
+.git/
+.playwright-mcp/
+__pycache__/
+**/__pycache__/
+.ipynb_checkpoints/
+*.zip

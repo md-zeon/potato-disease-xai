@@ -24,6 +24,7 @@ from src.config import (  # noqa: E402
     DISPLAY_NAMES,
     MODELS_DIR,
     REPORTS_DIR,
+    SAMPLES_DIR,
 )
 from src.gradcam import compute_heatmap, overlay_heatmap  # noqa: E402
 from src.preprocess import prepare_input, to_rgb_array  # noqa: E402
@@ -84,19 +85,24 @@ def load_json(path: Path) -> dict | None:
 
 @st.cache_data(show_spinner=False)
 def sample_images() -> dict[str, str]:
-    """One example image per class, if the dataset is available locally."""
+    """One example image per class.
+
+    Prefers the full local dataset; falls back to the small committed `samples/`
+    folder so the buttons still work on a deployed app without the dataset.
+    """
     samples: dict[str, str] = {}
-    if not DATA_DIR.exists():
-        return samples
     for cls in CLASS_NAMES:
         folder = DATA_DIR / cls
-        if not folder.exists():
-            continue
-        files = sorted(
-            p for p in folder.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"}
-        )
-        if files:
-            samples[cls] = str(files[0])
+        if folder.exists():
+            files = sorted(
+                p for p in folder.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"}
+            )
+            if files:
+                samples[cls] = str(files[0])
+                continue
+        fallback = SAMPLES_DIR / f"{cls}.jpg"
+        if fallback.exists():
+            samples[cls] = str(fallback)
     return samples
 
 
