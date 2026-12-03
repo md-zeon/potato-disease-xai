@@ -1,0 +1,20 @@
+{
+  "raw": {
+    "accuracy": 0.978328173374613,
+    "per_class_recall": {
+      "Potato___Early_blight": 0.9733333333333334,
+      "Potato___Late_blight": 0.98,
+      "Potato___healthy": 1.0
+    },
+    "n": 323
+  },
+  "segmented": {
+    "accuracy": 0.9721362229102167,
+    "per_class_recall": {
+      "Potato___Early_blight": 0.9733333333333334,
+      "Potato___Late_blight": 0.9666666666666667,
+      "Potato___healthy": 1.0
+    },
+    "n": 323
+  }
+}

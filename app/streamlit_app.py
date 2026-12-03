@@ -5,6 +5,7 @@ Run locally:
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -72,6 +73,16 @@ def load_predictor(path: str):
 
 
 @st.cache_data(show_spinner=False)
+def load_json(path: Path) -> dict | None:
+    if not path.exists():
+        return None
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+@st.cache_data(show_spinner=False)
 def sample_images() -> dict[str, str]:
     """One example image per class, if the dataset is available locally."""
     samples: dict[str, str] = {}
@@ -114,7 +125,7 @@ with st.sidebar:
     st.subheader("Explainability")
     apply_segmentation = st.toggle(
         "Apply leaf segmentation", value=False,
-        help="Isolate the leaf from the background before classification.",
+        help="Crop to the detected leaf before classification (background removal).",
     )
     show_gradcam = st.toggle("Show Grad-CAM", value=True)
     gradcam_method = st.radio(
@@ -133,14 +144,14 @@ with st.sidebar:
     samples = sample_images()
     if samples:
         for cls, path in samples.items():
-            if st.button(DISPLAY_NAMES.get(cls, cls), use_container_width=True):
+            if st.button(DISPLAY_NAMES.get(cls, cls), width="stretch"):
                 st.session_state["sample_path"] = path
                 st.rerun()
     else:
         st.caption("Dataset not found locally — upload an image instead.")
 
     if st.session_state.get("sample_path"):
-        if st.button("Clear selection", use_container_width=True):
+        if st.button("Clear selection", width="stretch"):
             st.session_state["sample_path"] = None
             st.rerun()
 
@@ -255,12 +266,12 @@ with tab_predict:
         cols = st.columns(3)
         with cols[0]:
             st.caption("Input" + (" (segmented)" if result["used_segmentation"] else ""))
-            shown = result["segmentation"]["masked_rgb"] if result["used_segmentation"] else image
-            st.image(shown if shown is not None else image, use_container_width=True)
+            shown = result["segmentation"]["cropped_rgb"] if result["used_segmentation"] else image
+            st.image(shown if shown is not None else image, width="stretch")
         with cols[1]:
             st.caption("Leaf segmentation")
             overlay = result["segmentation"]["overlay"]
-            st.image(overlay if overlay is not None else image, use_container_width=True)
+            st.image(overlay if overlay is not None else image, width="stretch")
             st.caption(f"Leaf coverage: {result['segmentation']['coverage'] * 100:.0f}%")
         with cols[2]:
             st.caption(
@@ -269,7 +280,7 @@ with tab_predict:
                 else "Grad-CAM explanation"
             )
             if result["gradcam_overlay"] is not None:
-                st.image(result["gradcam_overlay"], use_container_width=True)
+                st.image(result["gradcam_overlay"], width="stretch")
             else:
                 st.caption("Not available for this prediction.")
 
@@ -314,7 +325,7 @@ with tab_explain:
             c1, c2, c3 = st.columns(3)
             with c1:
                 st.caption(f"Input — predicted **{DISPLAY_NAMES[CLASS_NAMES[idx]]}**")
-                st.image(image, use_container_width=True)
+                st.image(image, width="stretch")
             for col, method, label in (
                 (c2, "gradcam", "Grad-CAM"),
                 (c3, "gradcam++", "Grad-CAM++"),
@@ -325,7 +336,7 @@ with tab_explain:
                 overlay, _ = overlay_heatmap(image, cam)
                 with col:
                     st.caption(label)
-                    st.image(overlay, use_container_width=True)
+                    st.image(overlay, width="stretch")
 
         st.divider()
         st.markdown(
@@ -345,7 +356,7 @@ with tab_explain:
                     row = st.columns(3)
                     for col, png in zip(row, pngs[i : i + 3]):
                         with col:
-                            st.image(str(png), caption=png.stem, use_container_width=True)
+                            st.image(str(png), caption=png.stem, width="stretch")
 
 # -------------------------------- About ------------------------------------- #
 with tab_about:
@@ -381,6 +392,44 @@ with tab_about:
         "is handled with a stratified split and class weights, and reported with "
         "macro F1 and per-class recall rather than accuracy alone."
     )
+
+    metrics = load_json(REPORTS_DIR / "metrics.json")
+    if metrics:
+        st.subheader("Measured performance")
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Test accuracy", f"{metrics['accuracy'] * 100:.1f}%")
+        c2.metric("Macro F1", f"{metrics['macro_f1'] * 100:.1f}%")
+        c3.metric("Macro recall", f"{metrics['macro_recall'] * 100:.1f}%")
+
+        per_class = metrics.get("per_class", {})
+        if per_class:
+            st.caption("Per-class recall — the healthy class has perfect recall but weaker precision.")
+            for cls in CLASS_NAMES:
+                stats = per_class.get(cls, {})
+                if stats:
+                    st.write(
+                        f"**{DISPLAY_NAMES[cls]}** — recall {stats.get('recall', 0) * 100:.1f}%, "
+                        f"precision {stats.get('precision', 0) * 100:.1f}%, "
+                        f"F1 {stats.get('f1-score', 0) * 100:.1f}%"
+                    )
+                    st.progress(float(stats.get("f1-score", 0)))
+
+        with st.expander("Confusion matrix and robustness charts"):
+            for name in ("confusion_matrix.png", "robustness.png"):
+                chart = REPORTS_DIR / name
+                if chart.exists():
+                    st.image(str(chart), caption=name.replace("_", " ").replace(".png", ""),
+                             width="stretch")
+
+        ablation = load_json(REPORTS_DIR / "segmentation_ablation.json")
+        if ablation:
+            st.caption(
+                "Segmentation ablation: "
+                f"raw {ablation['raw']['accuracy'] * 100:.1f}% → "
+                f"segmented {ablation['segmented']['accuracy'] * 100:.1f}%"
+            )
+    else:
+        st.caption("Run the training notebook to populate measured results in `reports/`.")
 
     st.subheader("Limitations")
     st.markdown(

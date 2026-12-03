@@ -52,15 +52,65 @@ def find_last_conv_layer(model) -> str:
     raise ValueError("Could not find a convolutional layer for Grad-CAM.")
 
 
-def _build_grad_model(model, layer_name: str):
+def _build_grad_forward(model, layer_name: str):
+    """Return a callable giving ``(conv_outputs, predictions)`` inside a tape.
+
+    Keras 3 keeps a nested Functional model (EfficientNetB0 here) as a single
+    node in the outer graph. A convolutional layer *inside* that backbone is
+    therefore not connected to ``model.input`` in the outer graph, and
+    ``keras.Model(model.input, inner_layer.output)`` raises::
+
+        ValueError: Output with path `0` is not connected to `inputs`
+
+    For that case the model is split into pre / feature / head parts. All three
+    live in compatible graphs, so calling them in sequence inside a
+    ``GradientTape`` gives a differentiable path from the feature maps to the
+    class score.
+    """
     import keras
 
     backbone = _get_backbone(model)
-    try:
-        layer = backbone.get_layer(layer_name)
-    except Exception:
-        layer = model.get_layer(layer_name)
-    return keras.Model(model.input, [layer.output, model.output])
+
+    if backbone is model:
+        grad_model = keras.Model(
+            model.input, [model.get_layer(layer_name).output, model.output]
+        )
+        return lambda batch: grad_model(batch, training=False)
+
+    backbone_index = model.layers.index(backbone)
+    layer = backbone.get_layer(layer_name)
+
+    # Layers before the backbone (normally just the InputLayer).
+    pre_layers = [
+        lyr
+        for lyr in model.layers[:backbone_index]
+        if not isinstance(lyr, keras.layers.InputLayer)
+    ]
+    if pre_layers:
+        x = model.input
+        for lyr in pre_layers:
+            x = lyr(x)
+        pre_model = keras.Model(model.input, x)
+    else:
+        pre_model = None
+
+    # Both outputs belong to the backbone graph, so this construction is valid.
+    feature_model = keras.Model(backbone.input, [layer.output, backbone.output])
+
+    # Rebuild the head on a fresh symbolic input; the original head tensors are
+    # in the outer graph and cannot be mixed with backbone tensors directly.
+    head_input = keras.Input(shape=backbone.output.shape[1:])
+    x = head_input
+    for lyr in model.layers[backbone_index + 1 :]:
+        x = lyr(x)
+    head_model = keras.Model(head_input, x)
+
+    def forward(batch):
+        x = pre_model(batch, training=False) if pre_model is not None else batch
+        conv_outputs, features = feature_model(x, training=False)
+        return conv_outputs, head_model(features, training=False)
+
+    return forward
 
 
 def compute_heatmap(
@@ -92,10 +142,10 @@ def compute_heatmap(
     import tensorflow as tf
 
     layer_name = layer_name or find_last_conv_layer(model)
-    grad_model = _build_grad_model(model, layer_name)
+    forward = _build_grad_forward(model, layer_name)
 
     with tf.GradientTape() as tape:
-        conv_outputs, predictions = grad_model(img_array, training=False)
+        conv_outputs, predictions = forward(img_array)
         if pred_index is None:
             pred_index = int(tf.argmax(predictions[0]))
         class_channel = predictions[:, pred_index]

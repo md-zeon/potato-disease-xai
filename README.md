@@ -57,19 +57,55 @@ Leaf photo
 
 ## Results
 
-> Filled in after running `notebooks/train_efficientnet.ipynb` on Colab.
-> Place `metrics.json`, `confusion_matrix.png`, and `robustness.png` in `reports/`.
+Results from the held-out test set (323 images) after running
+`notebooks/train_efficientnet.ipynb` on Colab. Full details in `reports/metrics.json`.
 
 | Metric | Value |
 |---|---|
-| Test accuracy | _TBD_ |
-| Macro F1 | _TBD_ |
-| Early blight recall | _TBD_ |
-| Late blight recall | _TBD_ |
-| Healthy recall | _TBD_ |
+| Test accuracy | **96.6%** |
+| Macro F1 | **93.9%** |
+| Macro recall | 97.6% |
+| Macro precision | 91.3% |
+| Early blight recall | 98.0% |
+| Late blight recall | 94.7% |
+| Healthy recall | 100% |
 
-The class imbalance is handled with a **stratified 70/15/15 split** and **class weights**,
-and reported with **macro F1 and per-class recall** — not accuracy alone.
+**Honest finding:** the healthy class has 100% recall but only 76.7% precision — seven
+late-blight leaves were predicted healthy. This is why macro F1 and the confusion matrix
+matter: plain accuracy (96.6%) hides that error entirely.
+
+| Corruption | Accuracy |
+|---|---|
+| Clean | 96.6% |
+| Brightness +30% | 95.4% |
+| Brightness −30% | 94.1% |
+| Gaussian noise 10% | 86.7% |
+| Blur 7×7 | 95.0% |
+
+The class imbalance is handled with a **stratified 70/15/15 split** (1,506 / 323 / 323)
+and **class weights**, and reported with **macro F1 and per-class recall** — not accuracy
+alone.
+
+### Segmentation ablation
+
+Measured on the test split with the app's PIL preprocessing (`reports/segmentation_ablation.json`):
+
+| Input | Accuracy | Late blight recall |
+|---|---|---|
+| Raw image (default) | 97.8% | 98.0% |
+| Cropped to leaf (app toggle) | 97.2% | 96.7% |
+| Masked to leaf, black background | 79.9% | 63.3% |
+
+**Why the black-background mask failed:** the HSV threshold keeps green and yellow/brown
+tissue but drops the grey/dark lesions of late blight. Zeroing those pixels removes the
+evidence the model needs. The app therefore **crops** to the leaf (keeping every pixel inside
+the bounding box) instead of masking; the mask is still used for the outline overlay and the
+OOD coverage check. The 97.8% here vs 96.6% above is the same split but different JPEG decode
+(PIL in the app vs TensorFlow in the notebook), not a different test set.
+
+> Segmentation does not improve accuracy on clean PlantVillage photos. Its value is for
+> cluttered real-world images and for detecting "not a leaf" inputs — an honest negative
+> result that we report rather than hide.
 
 ## Repository structure
 

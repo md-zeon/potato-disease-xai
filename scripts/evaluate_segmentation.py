@@ -58,8 +58,10 @@ def evaluate(model, paths, labels, segmented: bool):
         rgb = to_rgb_array(path)
         if segmented:
             seg = segment_leaf(rgb)
-            if seg.masked_rgb is not None:
-                rgb = seg.masked_rgb
+            # Crop to the leaf. Blacking out non-leaf pixels would also remove
+            # grey/dark lesions, which the classifier needs to see.
+            if seg.cropped_rgb is not None:
+                rgb = seg.cropped_rgb
         probs = np.asarray(model(prepare_input(rgb), training=False)).reshape(-1)
         pred = int(np.argmax(probs))
         per_class_total[label] += 1

@@ -68,7 +68,11 @@ class PotatoDiseasePredictor:
         seg = segment_leaf(rgb)
         seg_overlay = segmentation_overlay(rgb, seg)
 
-        model_input_rgb = seg.masked_rgb if (apply_segmentation and seg.masked_rgb is not None) else rgb
+        # Crop to the leaf rather than blacking out the background. The raw HSV
+        # mask drops grey/dark blight lesions (low saturation), which are exactly
+        # the evidence the classifier needs — masking cut accuracy from 97.8% to
+        # 79.9% in our ablation, while cropping kept it at 97.2%.
+        model_input_rgb = seg.cropped_rgb if (apply_segmentation and seg.cropped_rgb is not None) else rgb
         batch = prepare_input(model_input_rgb, size=IMG_SIZE)
 
         probs = self._probabilities(batch, tta=tta)

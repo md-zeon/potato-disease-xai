@@ -42,7 +42,28 @@ Metrics are produced by `notebooks/train_efficientnet.ipynb` on the held-out tes
 - Confusion matrix
 - Robustness under brightness, Gaussian noise, and blur corruption
 
-> Fill in the final numbers from `reports/metrics.json` after training.
+**Measured on the 323-image held-out test set** (`reports/metrics.json`):
+
+| Metric | Value |
+|---|---|
+| Accuracy | 96.6% |
+| Macro F1 | 93.9% |
+| Macro precision | 91.3% |
+| Macro recall | 97.6% |
+| Early blight recall | 98.0% |
+| Late blight recall | 94.7% |
+| Healthy recall | 100% |
+
+The healthy class has perfect recall but only 76.7% precision: seven late-blight leaves were
+called healthy. A 96.6% accuracy figure hides that error, which is why macro F1 and a
+per-class confusion matrix are reported.
+
+**Robustness:** clean 96.6%, brightness +30% 95.4%, −30% 94.1%, blur 7×7 95.0%,
+Gaussian noise 10% 86.7%. Noise is the dominant failure mode.
+
+**Segmentation ablation:** raw 97.8%, cropped-to-leaf 97.2%, black-background mask 79.9%
+(measured with the app's PIL preprocessing). The mask removes grey/dark lesions; cropping
+keeps them, so the app crops.
 
 ## Ethical considerations
 

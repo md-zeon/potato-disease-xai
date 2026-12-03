@@ -11,11 +11,13 @@
    confusion matrix.
 6. **Explainable AI** — What Grad-CAM++ does; example heatmaps. "The model looks at the
    lesions, not the background."
-7. **Segmentation** — HSV leaf masking; raw vs. segmented ablation. Report the real result.
+7. **Segmentation** — HSV leaf detection; raw vs. crop vs. mask ablation (97.8% / 97.2% /
+   79.9%). Explain why the mask failed: it removed grey/dark lesions. Honest negative result.
 8. **Trustworthy AI** — Uncertainty badge, OOD guard (show a rejected non-leaf image), and
    robustness chart.
 9. **Demo** — Live Streamlit walkthrough (or recorded fallback). Upload → predict → explain.
-10. **Results** — Accuracy, macro F1, per-class recall, robustness table.
+10. **Results** — 96.6% accuracy, 93.9% macro F1, per-class recall, robustness table
+    (noise 86.7% is the weak spot).
 11. **Limitations & future work** — Clean data, three classes, field validation, calibration.
 12. **Conclusion** — Not just a classifier: an explainable, uncertainty-aware system. Q&A.
 

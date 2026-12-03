@@ -63,9 +63,25 @@ clean the mask with morphological operations, and keep the largest contour. The 
 remove background and to estimate leaf coverage for the OOD guard.
 
 **Q: Did segmentation improve accuracy?**
-A: Report the ablation result honestly. PlantVillage backgrounds are uniform, so segmentation
-often changes little; its main value is for real-world photos and for the OOD guard. A negative
-or neutral result is still a valid finding.
+A: No — and we report that honestly. On the test split: raw 97.8%, cropped-to-leaf 97.2%,
+black-background mask 79.9%. The mask dropped grey/dark late-blight lesions, so it destroyed
+the very evidence the classifier needs (late blight recall fell from 98% to 63%). We therefore
+changed the app to **crop** to the leaf instead of masking. The mask is still used for the
+outline and the OOD leaf-coverage check. A negative result is a valid finding.
+
+**Q: What were your actual results?**
+A: 96.6% test accuracy, 93.9% macro F1, 97.6% macro recall. Early blight recall 98%, late
+blight 94.7%, healthy 100%. Healthy precision was only 76.7% — seven late-blight leaves were
+predicted healthy, which accuracy alone hides.
+
+**Q: Which corruption hurt most?**
+A: Gaussian noise: accuracy fell from 96.6% to 86.7%. Brightness ±30% and blur cost only
+1–2 points. So the model is reasonably light-robust but sensitive to sensor noise.
+
+**Q: Why does the ablation say 97.8% when the notebook says 96.6%?**
+A: Same split and same model, but the notebook decodes JPEGs with TensorFlow and the app uses
+Pillow. Tiny pixel differences flip a few borderline predictions. We mention this so the
+numbers are reproducible rather than mysterious.
 
 **Q: How do you estimate uncertainty?**
 A: Normalised predictive entropy of the softmax output. Low entropy = the model concentrates
