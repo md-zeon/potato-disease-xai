@@ -1,0 +1,32 @@
+# Datasets (too large / not needed in the repo)
+data/
+PlantVillage/
+
+# Model weights (add specific files if you want to commit them)
+# models/*.keras
+# models/*.h5
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.python-version
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Streamlit / secrets
+.streamlit/secrets.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NOTE: reports/ (metrics.json, figures, gradcam gallery) is intentionally
+# committed so the deployed app and the report are self-contained.

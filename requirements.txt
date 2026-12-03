@@ -1,0 +1,12 @@
+# Core inference / app dependencies
+# NOTE: Streamlit Community Cloud installs these on Linux, so tensorflow-cpu is correct there.
+# If you run the app locally on Windows, replace tensorflow-cpu with `tensorflow`.
+tensorflow-cpu>=2.16,<2.21
+streamlit>=1.36
+numpy>=1.26
+Pillow>=10.0
+opencv-python-headless>=4.9
+scikit-learn>=1.4
+matplotlib>=3.8
+pandas>=2.1
+seaborn>=0.13

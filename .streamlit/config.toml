@@ -1,0 +1,27 @@
+[theme]
+base = "light"
+primaryColor = "#2E7D32"
+backgroundColor = "#F7FBF7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1B2B1B"
+linkColor = "#2E7D32"
+borderColor = "#DCE8DC"
+font = "'Inter', sans-serif"
+codeFont = "'JetBrains Mono', monospace"
+baseFontSize = 16
+baseRadius = "12px"
+buttonRadius = "9999px"
+showWidgetBorder = true
+showSidebarBorder = true
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F1F7F1"
+textColor = "#1B2B1B"
+
+[server]
+headless = true
+maxUploadSize = 15
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,3 @@
+# Place the trained model here:
+#   models/efficientnetb0.keras
+# Produced by notebooks/train_efficientnet.ipynb
