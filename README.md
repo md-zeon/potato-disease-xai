@@ -130,7 +130,6 @@ OOD coverage check. The 97.8% here vs 96.6% above is the same split but differen
 ├── docs/                       # model card, viva pack, slides, demo script, deploy
 ├── data/PlantVillage/          # local dataset (git-ignored)
 ├── Dockerfile                  # optional Hugging Face Docker Space image
-├── runtime.txt                 # pins Python 3.12 on Streamlit Cloud
 └── requirements.txt
 ```
 

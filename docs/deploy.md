@@ -30,11 +30,19 @@ py -3.12 -m venv .venv
 1. Push this repo to GitHub (already done).
 2. Go to <https://share.streamlit.io> → **New app** → pick the repo.
 3. Main file path: `app/streamlit_app.py`.
-4. Deploy.
+4. Open **Advanced settings** and set **Python version to 3.12**, then Deploy.
+
+> **Important:** Community Cloud ignores `runtime.txt` for choosing Python. The
+> version is selected in the "Advanced settings" dialog and **cannot be changed
+> after deployment** — if the app is already deployed on Python 3.14, delete it and
+> redeploy with Python 3.12. TensorFlow has no 3.14 wheels below 2.22, so the
+> dependency install fails on 3.14 with:
+>
+> `tensorflow-cpu>=2.16,<2.21 has no wheels with a matching Python ABI tag (e.g. cp314)`
 
 Notes:
 
-- `runtime.txt` pins Python 3.12.
+- **Python 3.12** is required; this is the version the model and app were tested on.
 - `requirements.txt` installs `tensorflow-cpu`. The model is 32 MB and the class
   examples live in `samples/`, so the app is self-contained without the dataset.
 - If the free instance runs out of memory during TensorFlow import, use option C.
